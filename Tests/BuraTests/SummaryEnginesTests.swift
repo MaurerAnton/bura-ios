@@ -86,7 +86,7 @@ final class SummaryEnginesTests: XCTestCase {
         let sum = getPressureSummary(now: epoch.addingTimeInterval(3 * 3600 + 600), pressurePeriod: period)
         XCTAssertEqual(sum?.now.value, 1015)
         XCTAssertEqual(sum?.trend, .rising)
-        XCTAssertEqual(sum?.average.value, 1012, accuracy: 0.01)
+        XCTAssertEqual(sum?.average.value ?? 0, 1012, accuracy: 0.01)
 
         XCTAssertEqual(getPressureTrend(past: Pressure(1015, unit: .hectopascal), now: Pressure(1013, unit: .hectopascal)), .falling)
         XCTAssertEqual(getPressureTrend(past: Pressure(1015, unit: .hectopascal), now: Pressure(1015.5, unit: .hectopascal)), .stable)
