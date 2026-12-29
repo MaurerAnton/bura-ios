@@ -40,8 +40,8 @@ final class GraphEnginesTests: XCTestCase {
                     zone: tz,
                     precipitation: MixedPrecipitation(
                         rain: Rain(rainValue: 1.0, unit: .millimeters),
-                        snow: Snow(snowValue: 5.0, unit: .millimeters),
                         showers: .zeroMillimeters,
+                        snow: Snow(snowValue: 5.0, unit: .millimeters),
                         unit: .millimeters
                     )
                 )
@@ -54,8 +54,8 @@ final class GraphEnginesTests: XCTestCase {
                     zone: tz,
                     precipitation: MixedPrecipitation(
                         rain: .zeroMillimeters,
-                        snow: .zeroMillimeters,
                         showers: Showers(showersValue: 2.0, unit: .millimeters),
+                        snow: .zeroMillimeters,
                         unit: .millimeters
                     )
                 )
