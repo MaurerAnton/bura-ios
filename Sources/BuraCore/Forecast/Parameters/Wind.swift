@@ -140,6 +140,11 @@ public final class WindPeriod: HourPeriod<WindMoment> {
         moments.map(\.wind.speed).max()!
     }
 
+    public func periodFrom(hourInclusive: Date, take: Int? = nil) -> WindPeriod? {
+        guard let list = momentsFrom(hourInclusive: hourInclusive, take: take) else { return nil }
+        return try? WindPeriod(moments: list)
+    }
+
     public func dayPeriodsFrom(_ dayInclusive: LocalDayKey, take: Int? = nil) -> [WindPeriod]? {
         guard let lists = dayMomentsFrom(dayInclusive, take: take) else { return nil }
         return lists.compactMap { try? WindPeriod(moments: $0) }
