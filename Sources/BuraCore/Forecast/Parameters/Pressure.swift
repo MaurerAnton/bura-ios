@@ -77,7 +77,8 @@ public final class PressurePeriod: HourPeriod<PressureMoment> {
     }
 
     public var average: Pressure {
-        moments.map(\.pressure).reduce(moments[0].pressure, +) / count
+        let zero = Pressure(0, unit: moments[0].pressure.unit)
+        return moments.map(\.pressure).reduce(zero, +) / count
     }
 
     public func periodUntil(hourExclusive: Date, takeLast: Int? = nil) -> PressurePeriod? {

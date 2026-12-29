@@ -40,7 +40,7 @@ public struct Temperature: Comparable, Hashable, Sendable, CustomStringConvertib
     }
 
     public static func == (lhs: Temperature, rhs: Temperature) -> Bool {
-        abs(lhs.degreesCelsius - rhs.degreesCelsius) < 0.0001 && lhs.value == rhs.value && lhs.unit == rhs.unit
+        abs(lhs.degreesCelsius - rhs.degreesCelsius) < 0.0001
     }
 
     public var description: String {

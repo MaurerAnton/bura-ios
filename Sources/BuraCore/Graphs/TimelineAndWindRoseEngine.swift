@@ -90,17 +90,14 @@ public func buildHourlyComfortTimeline(
     forecast: Forecast,
     hours: Int = 24
 ) -> [HourlyComfortSlot] {
-    let count = min(
-        hours,
-        min(
-            forecast.temperature.count,
-            min(forecast.feelsLike.count, min(forecast.pop.count, min(forecast.uvIndex.count, forecast.humidity.count)))
-        )
+    let available = min(
+        forecast.temperature.count,
+        min(forecast.feelsLike.count, min(forecast.pop.count, min(forecast.uvIndex.count, forecast.humidity.count)))
     )
-    guard count > 0 else { return [] }
+    guard available > 0 else { return [] }
     let nowTrunc = truncatedToHour(now)
     let startIdx = forecast.temperature.moments.firstIndex { truncatedToHour($0.timeZdt) >= nowTrunc } ?? 0
-    let endIdx = min(startIdx + count, count)
+    let endIdx = min(startIdx + hours, available)
     guard startIdx < endIdx else { return [] }
 
     var slots: [HourlyComfortSlot] = []

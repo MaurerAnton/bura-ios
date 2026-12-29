@@ -63,7 +63,8 @@ public enum ForecastExporter {
 
     /// Exports the full Forecast to pretty-printed JSON using the Bura cache schema.
     public static func exportJSON(forecast: Forecast) throws -> String {
-        let dict = ForecastCacheCodec.encodeForecast(forecast)
+        var dict = ForecastCacheCodec.encodeForecast(forecast)
+        dict[CacheJsonKeys.cacheVersion] = ForecastCacheCodec.currentCacheVersion
         let data = try JSONSerialization.data(withJSONObject: dict, options: [.prettyPrinted, .sortedKeys])
         return String(data: data, encoding: .utf8) ?? "{}"
     }

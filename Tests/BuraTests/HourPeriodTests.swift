@@ -7,7 +7,7 @@ private final class TestHourPeriod: HourPeriod<TestMoment> {}
 
 final class HourPeriodTests: XCTestCase {
     private let tz = TimeZone(secondsFromGMT: 0)!
-    private let startDate = Date(timeIntervalSince1970: 30 * 60) // 00:30 UTC
+    private let startDate = Date(timeIntervalSince1970: 3600 + 30 * 60) // 01:30 UTC
 
     func testCannotBeEmpty() {
         XCTAssertThrowsError(try TestHourPeriod(moments: [])) { err in
@@ -35,27 +35,30 @@ final class HourPeriodTests: XCTestCase {
     }
 
     func testMomentsUntilAndFrom() throws {
+        let d0 = Date(timeIntervalSince1970: 3900)   // 01:05 (trunc 01:00)
+        let d1 = Date(timeIntervalSince1970: 7500)   // 02:05 (trunc 02:00)
+        let d2 = Date(timeIntervalSince1970: 11100)  // 03:05 (trunc 03:00)
         let period = try TestHourPeriod(moments: [
-            TestMoment(timeZdt: startDate, zone: tz),
-            TestMoment(timeZdt: startDate.addingTimeInterval(3600), zone: tz),
-            TestMoment(timeZdt: startDate.addingTimeInterval(7200), zone: tz),
+            TestMoment(timeZdt: d0, zone: tz),
+            TestMoment(timeZdt: d1, zone: tz),
+            TestMoment(timeZdt: d2, zone: tz),
         ])
-        // hourExclusive = 02:10 => hour before is 01:00 => idx 1 -> takeLast 1 gives 00:30
-        let until = period.momentsUntil(hourExclusive: Date(timeIntervalSince1970: 2 * 3600 + 600), takeLast: 1)
+        // hourExclusive = 03:10 => hour before is 02:00 => idx 1 -> takeLast 1 gives 02:05
+        let until = period.momentsUntil(hourExclusive: Date(timeIntervalSince1970: 3 * 3600 + 600), takeLast: 1)
         XCTAssertEqual(until?.count, 1)
-        XCTAssertEqual(until?.first?.timeZdt, startDate)
+        XCTAssertEqual(until?.first?.timeZdt, d1)
 
-        // hourExclusive = 02:10 without takeLast includes up to 01:00 (2 items)
-        let untilAll = period.momentsUntil(hourExclusive: Date(timeIntervalSince1970: 2 * 3600 + 600))
+        // hourExclusive = 03:10 without takeLast includes up to 02:00 (2 items)
+        let untilAll = period.momentsUntil(hourExclusive: Date(timeIntervalSince1970: 3 * 3600 + 600))
         XCTAssertEqual(untilAll?.count, 2)
 
-        // from at 01:30 truncates to 01:00 -> idx 1 -> 2 remaining
-        let from = period.momentsFrom(hourInclusive: Date(timeIntervalSince1970: 3600 + 1800))
+        // from at 02:30 truncates to 02:00 -> idx 1 -> 2 remaining
+        let from = period.momentsFrom(hourInclusive: Date(timeIntervalSince1970: 2 * 3600 + 1800))
         XCTAssertEqual(from?.count, 2)
-        XCTAssertEqual(from?.first?.timeZdt, startDate.addingTimeInterval(3600))
+        XCTAssertEqual(from?.first?.timeZdt, d1)
 
         // exact lookup
-        XCTAssertEqual(period[Date(timeIntervalSince1970: 30 * 60)]?.timeZdt, startDate)
+        XCTAssertEqual(period[Date(timeIntervalSince1970: 3900)]?.timeZdt, d0)
         XCTAssertNil(period[Date(timeIntervalSince1970: 5 * 3600)])
     }
 
@@ -68,6 +71,7 @@ final class HourPeriodTests: XCTestCase {
         let d2Start = day2.startOfDay(in: tz)
 
         let period = try TestHourPeriod(moments: [
+            TestMoment(timeZdt: d0Start.addingTimeInterval(3600 * 21), zone: tz),
             TestMoment(timeZdt: d0Start.addingTimeInterval(3600 * 22), zone: tz),
             TestMoment(timeZdt: d0Start.addingTimeInterval(3600 * 23), zone: tz),
             TestMoment(timeZdt: d1Start, zone: tz),

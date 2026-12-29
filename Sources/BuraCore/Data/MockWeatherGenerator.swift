@@ -55,7 +55,7 @@ public enum MockWeatherGenerator {
         timeZone: TimeZone,
         referenceDate: Date = Date(),
         daysBack: Int = 1,
-        daysForward: Int = 6,
+        daysForward: Int = 7,
         timestamp: Date? = nil
     ) -> Forecast {
         var cal = Calendar(identifier: .gregorian)

@@ -50,7 +50,10 @@ final class TimelineAndWindRoseTests: XCTestCase {
         let forecast = MockWeatherGenerator.generateForecast(timeZone: tz, referenceDate: ref)
         let slots = buildHourlyComfortTimeline(now: ref, forecast: forecast, hours: 24)
         XCTAssertEqual(slots.count, 24)
-        XCTAssertFalse(slots[0].clothingAdvice.isEmpty)
+        XCTAssertFalse(slots.isEmpty)
+        if let first = slots.first {
+            XCTAssertFalse(first.clothingAdvice.isEmpty)
+        }
 
         let bands = computeDailyComfortBands(now: ref, forecast: forecast)
         XCTAssertEqual(bands.count, 8)

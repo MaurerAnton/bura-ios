@@ -140,8 +140,8 @@ final class GraphEnginesTests: XCTestCase {
         XCTAssertFalse(colors.temperatureColors(from: tMinus100, to: t0).isEmpty)
         XCTAssertFalse(colors.temperatureColors(from: tMinus100, to: t100).isEmpty)
 
-        let f32 = Temperature(32.0, unit: .degreesFahrenheit)
-        XCTAssertEqual(colors.temperatureColors(from: t0, to: t20), colors.temperatureColors(from: t0, to: f32))
+        let t32F = Temperature(32.0, unit: .degreesFahrenheit)
+        XCTAssertEqual(colors.temperatureColor(for: t0), colors.temperatureColor(for: t32F))
 
         XCTAssertEqual(colors.uvIndexColor(for: 0), colors.uvIndexColor(for: -5))
         XCTAssertEqual(colors.uvIndexColor(for: 99), colors.uvIndexColor(for: 11))

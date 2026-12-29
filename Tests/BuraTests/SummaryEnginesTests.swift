@@ -177,17 +177,17 @@ final class SummaryEnginesTests: XCTestCase {
             XCTFail("Expected sunset with sunrise soon")
         }
 
-        // Sunset with sunrise later tomorrow
+        // Sunset with sunrise later tomorrow (sunrise >= 25h away)
         let sunMulti = try SunPeriod(moments: [
             SunMoment(timeZdt: epoch.addingTimeInterval(6 * 3600), zone: tz, event: .rise),
             SunMoment(timeZdt: epoch.addingTimeInterval(20 * 3600), zone: tz, event: .set),
-            SunMoment(timeZdt: epoch.addingTimeInterval(30 * 3600), zone: tz, event: .rise),
-            SunMoment(timeZdt: epoch.addingTimeInterval(44 * 3600), zone: tz, event: .set),
+            SunMoment(timeZdt: epoch.addingTimeInterval(36 * 3600), zone: tz, event: .rise),
+            SunMoment(timeZdt: epoch.addingTimeInterval(50 * 3600), zone: tz, event: .set),
         ])
         let sumMultiAfternoon = getSunSummary(now: epoch.addingTimeInterval(10 * 3600), sunPeriod: sunMulti, condPeriod: conds)
         if let s = sumMultiAfternoon, case .sunset(.withSunriseLater(let set, _, let rise, _)) = s {
             XCTAssertEqual(set, epoch.addingTimeInterval(20 * 3600))
-            XCTAssertEqual(rise, epoch.addingTimeInterval(30 * 3600))
+            XCTAssertEqual(rise, epoch.addingTimeInterval(36 * 3600))
         } else {
             XCTFail("Expected sunset with sunrise later tomorrow")
         }

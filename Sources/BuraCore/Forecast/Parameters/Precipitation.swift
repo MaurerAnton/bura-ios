@@ -199,7 +199,13 @@ public final class PrecipitationMoment: Moment {
 
 public final class PrecipitationPeriod: HourPeriod<PrecipitationMoment> {
     public var total: MixedPrecipitation {
-        moments.map(\.precipitation).reduce(moments[0].precipitation) { $0 + $1 }
+        let zero = MixedPrecipitation(
+            rain: .zeroMillimeters,
+            showers: .zeroMillimeters,
+            snow: .zeroMillimeters,
+            unit: moments[0].precipitation.unit
+        )
+        return moments.map(\.precipitation).reduce(zero, +)
     }
 
     public var max: MixedPrecipitation {

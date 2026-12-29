@@ -36,7 +36,7 @@ public final class HumidityMoment: Moment {
 
 public final class HumidityPeriod: HourPeriod<HumidityMoment> {
     public var average: Humidity {
-        moments.map(\.humidity).reduce(moments[0].humidity, +) / count
+        moments.map(\.humidity).reduce(Humidity(0), +) / count
     }
 
     public func dayPeriodsFrom(_ dayInclusive: LocalDayKey, take: Int? = nil) -> [HumidityPeriod]? {

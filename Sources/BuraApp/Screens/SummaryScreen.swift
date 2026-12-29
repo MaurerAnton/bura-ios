@@ -142,15 +142,23 @@ public struct SummaryScreen: View {
                 hourlyStripCard(data)
                 dailyListCard(data)
 
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
-                    precipitationTile(data)
-                    uvIndexTile(data)
-                    windTile(data)
-                    pressureTile(data)
-                    humidityTile(data)
-                    visibilityTile(data)
-                    sunTile(data)
-                    feelsLikeTile(data)
+                VStack(spacing: 14) {
+                    HStack(alignment: .top, spacing: 14) {
+                        precipitationTile(data)
+                        uvIndexTile(data)
+                    }
+                    HStack(alignment: .top, spacing: 14) {
+                        windTile(data)
+                        pressureTile(data)
+                    }
+                    HStack(alignment: .top, spacing: 14) {
+                        humidityTile(data)
+                        visibilityTile(data)
+                    }
+                    HStack(alignment: .top, spacing: 14) {
+                        sunTile(data)
+                        feelsLikeTile(data)
+                    }
                 }
 
                 Text("Weather data by Open-Meteo.com")
