@@ -64,7 +64,7 @@ public struct LocalDayKey: Hashable, Comparable, Sendable {
 }
 
 public func truncatedToHour(_ date: Date) -> Date {
-    floor(date.timeIntervalSince1970 / 3600.0) * 3600.0
+    Date(timeIntervalSince1970: floor(date.timeIntervalSince1970 / 3600.0) * 3600.0)
 }
 
 public func hoursBetween(_ from: Date, _ to: Date) -> Int {
