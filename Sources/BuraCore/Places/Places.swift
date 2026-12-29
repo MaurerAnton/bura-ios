@@ -230,7 +230,8 @@ public final class DeletePlace {
     }
 }
 
-public struct SearchedPlace: Equatable, Hashable, Sendable {
+public struct SearchedPlace: Equatable, Hashable, Identifiable, Sendable {
+    public var id: String { "\(name)|\(timeZoneId)|\(coordinates.id)" }
     public let name: String
     public let admin1: String?
     public let admin2: String?

@@ -63,6 +63,7 @@ public struct DetailGraphsHubView: View {
                 ScrollView {
                     VStack(spacing: 16) {
                         dayHeaderCard(data)
+                        advisoriesCard(data)
                         essentialSection(data)
                         detailedGraphLinks(data)
                     }
@@ -114,15 +115,16 @@ public struct DetailGraphsHubView: View {
                         }
                     }
                 }
-            HStack {
-                Text("Weather Advisories")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(theme.primaryText)
-                Spacer()
-                Text("Share")
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(theme.accent)
             }
+        }
+        .buraCard(theme: theme)
+    }
+
+    private func advisoriesCard(_ data: DetailScreenData) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Weather Advisories")
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(theme.primaryText)
             if let summary = summaryFromData(data) {
                 let advisories = buildWeatherAdvisories(from: summary)
                 VStack(alignment: .leading, spacing: 6) {
@@ -151,7 +153,6 @@ public struct DetailGraphsHubView: View {
                         }
                     }
                 }
-                .padding(.top, 4)
             }
         }
         .buraCard(theme: theme)

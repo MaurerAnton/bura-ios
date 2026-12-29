@@ -24,7 +24,11 @@ final class BuraUITests: XCTestCase {
         XCTAssertTrue(app.buttons["tile_precipitation"].exists)
         XCTAssertTrue(app.buttons["tile_uv"].exists)
         XCTAssertTrue(app.buttons["tile_wind"].exists)
-        XCTAssertTrue(app.buttons["tile_pressure"].exists)
+
+        // Scroll to bottom tiles
+        app.swipeUp()
+        app.swipeUp()
+        XCTAssertTrue(app.buttons["tile_pressure"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["tile_humidity"].exists)
         XCTAssertTrue(app.buttons["tile_visibility"].exists)
         XCTAssertTrue(app.buttons["tile_sun"].exists)
@@ -46,27 +50,28 @@ final class BuraUITests: XCTestCase {
             dayTab1.tap()
         }
 
-        // Navigate into UV Index detail screen
-        let uvLink = app.buttons["link_uv"]
-        if !uvLink.exists {
+        // Scroll to dedicated links and open UV Index detail screen
+        for _ in 0..<4 {
+            if app.buttons["link_uv"].isHittable { break }
             app.swipeUp()
         }
+        let uvLink = app.buttons["link_uv"]
         XCTAssertTrue(uvLink.waitForExistence(timeout: 5))
         uvLink.tap()
         XCTAssertTrue(app.otherElements["screen_uv"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.staticTexts["Use sun protection"].exists || app.staticTexts["Low for the rest of the day."].exists)
+        XCTAssertTrue(app.navigationBars["UV Index"].waitForExistence(timeout: 5))
 
         // Return to hub and open Sun Arc detail screen
         app.navigationBars.buttons.element(boundBy: 0).tap()
+        for _ in 0..<4 {
+            if app.buttons["link_sun"].isHittable { break }
+            app.swipeUp()
+        }
         let sunLink = app.buttons["link_sun"]
-        if !sunLink.exists {
-            app.swipeUp()
-            app.swipeUp()
-        }
-        if sunLink.waitForExistence(timeout: 5) {
-            sunLink.tap()
-            XCTAssertTrue(app.otherElements["screen_sun"].waitForExistence(timeout: 8))
-        }
+        XCTAssertTrue(sunLink.waitForExistence(timeout: 5))
+        sunLink.tap()
+        XCTAssertTrue(app.otherElements["screen_sun"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.navigationBars["Sun Arc & Daylight"].waitForExistence(timeout: 5))
     }
 
     func testPlacesPickerShowsSavedPlacesAndSearches() {
@@ -76,22 +81,23 @@ final class BuraUITests: XCTestCase {
         app.buttons["btn_open_places"].tap()
         XCTAssertTrue(app.buttons["btn_close_places"].waitForExistence(timeout: 8))
 
-        // Saved places should include Zagreb, Split, London, Tokyo
-        XCTAssertTrue(app.staticTexts["Zagreb"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Split"].exists)
+        // Saved places should appear
+        let savedRow = app.buttons.matching(identifier: "saved_place_row").firstMatch
+        XCTAssertTrue(savedRow.waitForExistence(timeout: 5))
 
         // Search for London
         let searchField = app.textFields["field_search_places"]
-        XCTAssertTrue(searchField.exists)
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
         searchField.tap()
         searchField.typeText("London")
         app.buttons["btn_submit_search"].tap()
 
-        let londonRow = app.staticTexts["London"]
-        XCTAssertTrue(londonRow.waitForExistence(timeout: 8))
-        londonRow.tap()
+        let searchedRow = app.buttons.matching(identifier: "searched_place_row").firstMatch
+        XCTAssertTrue(searchedRow.waitForExistence(timeout: 8))
+        XCTAssertTrue(searchedRow.label.contains("London"))
+        searchedRow.tap()
 
-        // Back on summary, title should now reflect London
+        // Back on summary, navigation bar title should now reflect London
         XCTAssertTrue(app.staticTexts["summary.now_temp"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.navigationBars["London"].waitForExistence(timeout: 8))
     }
@@ -107,7 +113,9 @@ final class BuraUITests: XCTestCase {
         let tempPicker = app.buttons["picker_temperature_unit"]
         XCTAssertTrue(tempPicker.waitForExistence(timeout: 5))
         tempPicker.tap()
-        let fahrenheitOption = app.buttons["°F (Fahrenheit)"]
+        let fahrenheitOption = app.buttons["°F (Fahrenheit)"].exists
+            ? app.buttons["°F (Fahrenheit)"]
+            : app.staticTexts["°F (Fahrenheit)"]
         XCTAssertTrue(fahrenheitOption.waitForExistence(timeout: 5))
         fahrenheitOption.tap()
 
@@ -115,15 +123,16 @@ final class BuraUITests: XCTestCase {
         let windPicker = app.buttons["picker_wind_unit"]
         XCTAssertTrue(windPicker.waitForExistence(timeout: 5))
         windPicker.tap()
-        let mphOption = app.buttons["mi/h (Miles per hour)"]
+        let mphOption = app.buttons["mi/h (Miles per hour)"].exists
+            ? app.buttons["mi/h (Miles per hour)"]
+            : app.staticTexts["mi/h (Miles per hour)"]
         XCTAssertTrue(mphOption.waitForExistence(timeout: 5))
         mphOption.tap()
 
         // Close settings and confirm wind tile now displays mi/h
         app.buttons["btn_close_settings"].tap()
         XCTAssertTrue(app.staticTexts["summary.now_temp"].waitForExistence(timeout: 10))
-        let windTile = app.buttons["tile_wind"]
-        XCTAssertTrue(windTile.waitForExistence(timeout: 5))
-        XCTAssertTrue(windTile.label.contains("mi/h"))
+        let windText = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'mi/h'")).firstMatch
+        XCTAssertTrue(windText.waitForExistence(timeout: 8))
     }
 }

@@ -160,7 +160,7 @@ final class PlacesAndViewModelTests: XCTestCase {
         await vm.setPlacePickerActive(true)
         vm.setPlacePickerQuery("London")
         await vm.searchPlaces()
-        if case .searchedPlaces(let q, let results) = vm.placePickerState.results {
+        if let res = vm.placePickerState.results, case .searchedPlaces(let q, let results) = res {
             XCTAssertEqual(q, "London")
             XCTAssertEqual(results?.first?.name, "London")
             if let london = results?.first {

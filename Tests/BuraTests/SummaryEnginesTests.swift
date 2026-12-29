@@ -64,7 +64,7 @@ final class SummaryEnginesTests: XCTestCase {
         XCTAssertNotNil(hourly)
         // 24 hourly weather entries + 2 sun entries
         XCTAssertEqual(hourly?.count, 26)
-        if case .weather(_, _, let isNow, _, _, _) = hourly?.first {
+        if let first = hourly?.first, case .weather(_, _, let isNow, _, _, _) = first {
             XCTAssertTrue(isNow)
         } else {
             XCTFail("First entry should be weather now")
@@ -112,7 +112,7 @@ final class SummaryEnginesTests: XCTestCase {
         let precipSum = getPrecipitationSummary(now: epoch.addingTimeInterval(24 * 3600), precipPeriod: precipPeriod)
         XCTAssertEqual(precipSum?.past.inHours, 24)
         XCTAssertEqual(precipSum?.past.total.value, 0.0)
-        if case .onDay(let day, let total) = precipSum?.future {
+        if let future = precipSum?.future, case .onDay(let day, let total) = future {
             XCTAssertEqual(day, LocalDayKey(year: 1970, month: 1, day: 3))
             XCTAssertEqual(total.value, 12.0, accuracy: 0.001)
         } else {
@@ -126,7 +126,7 @@ final class SummaryEnginesTests: XCTestCase {
         })
         let uvSum = getUvIndexSummary(now: epoch.addingTimeInterval(3600), uvIndexPeriod: uvPeriod)
         XCTAssertEqual(uvSum?.now.value, 5)
-        if case .until(let end, _) = uvSum?.useProtection {
+        if let prot = uvSum?.useProtection, case .until(let end, _) = prot {
             XCTAssertEqual(end, epoch.addingTimeInterval(3 * 3600))
         } else {
             XCTFail("Expected protection until hour 3")
@@ -161,26 +161,40 @@ final class SummaryEnginesTests: XCTestCase {
             SunMoment(timeZdt: epoch.addingTimeInterval(20 * 3600), zone: tz, event: .set),
         ])
         let sum = getSunSummary(now: epoch, sunPeriod: sun, condPeriod: conds)
-        if case .sunrise(.withSunsetSoon(let rise, _, let set)) = sum {
+        if let s = sum, case .sunrise(.withSunsetSoon(let rise, _, let set)) = s {
             XCTAssertEqual(rise, epoch.addingTimeInterval(6 * 3600))
             XCTAssertEqual(set, epoch.addingTimeInterval(20 * 3600))
         } else {
             XCTFail("Expected sunrise with sunset soon")
         }
 
-        // Sunset soon
+        // Sunset soon (only sunset remains today; fallback second == first)
         let sumAfternoon = getSunSummary(now: epoch.addingTimeInterval(10 * 3600), sunPeriod: sun, condPeriod: conds)
-        if case .sunset(.withSunriseSoon(let set, _, let rise)) = sumAfternoon {
+        if let s = sumAfternoon, case .sunset(.withSunriseSoon(let set, _, let rise)) = s {
             XCTAssertEqual(set, epoch.addingTimeInterval(20 * 3600))
             XCTAssertEqual(rise, epoch.addingTimeInterval(20 * 3600))
         } else {
-            // Single remaining sun moment reuses firstSun as fallback second
             XCTFail("Expected sunset with sunrise soon")
+        }
+
+        // Sunset with sunrise later tomorrow
+        let sunMulti = try SunPeriod(moments: [
+            SunMoment(timeZdt: epoch.addingTimeInterval(6 * 3600), zone: tz, event: .rise),
+            SunMoment(timeZdt: epoch.addingTimeInterval(20 * 3600), zone: tz, event: .set),
+            SunMoment(timeZdt: epoch.addingTimeInterval(30 * 3600), zone: tz, event: .rise),
+            SunMoment(timeZdt: epoch.addingTimeInterval(44 * 3600), zone: tz, event: .set),
+        ])
+        let sumMultiAfternoon = getSunSummary(now: epoch.addingTimeInterval(10 * 3600), sunPeriod: sunMulti, condPeriod: conds)
+        if let s = sumMultiAfternoon, case .sunset(.withSunriseLater(let set, _, let rise, _)) = s {
+            XCTAssertEqual(set, epoch.addingTimeInterval(20 * 3600))
+            XCTAssertEqual(rise, epoch.addingTimeInterval(30 * 3600))
+        } else {
+            XCTFail("Expected sunset with sunrise later tomorrow")
         }
 
         // Out of sight (polar day/night) when sunPeriod == nil
         let outDay = getSunSummary(now: epoch, sunPeriod: nil, condPeriod: conds)
-        if case .sunset(.outOfSight(let duration)) = outDay {
+        if let d = outDay, case .sunset(.outOfSight(let duration)) = d {
             XCTAssertEqual(duration, 30 * 3600, accuracy: 1)
         } else {
             XCTFail("Expected sunset outOfSight when isDay=true")

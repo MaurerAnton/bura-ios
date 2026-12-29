@@ -65,7 +65,7 @@ final class GraphEnginesTests: XCTestCase {
         let totals = getPrecipitationTotals(now: startDay1.addingTimeInterval(8 * 3600), precipPeriod: period)
         XCTAssertEqual(totals?.count, 2)
 
-        if case .today(let day, let past, let future) = totals?[0] {
+        if let first = totals?[0], case .today(let day, let past, let future) = first {
             XCTAssertEqual(day, LocalDayKey(year: 1970, month: 1, day: 1))
             XCTAssertEqual(past.hours, 8)
             XCTAssertEqual(past.total.value, 8.0 + 40.0 / 7.0, accuracy: 0.01)
@@ -75,7 +75,7 @@ final class GraphEnginesTests: XCTestCase {
             XCTFail("Expected today total")
         }
 
-        if case .otherDay(let day, let total) = totals?[1] {
+        if let second = totals?[1], case .otherDay(let day, let total) = second {
             XCTAssertEqual(day, LocalDayKey(year: 1970, month: 1, day: 2))
             XCTAssertEqual(total.value, 48.0, accuracy: 0.001)
         } else {

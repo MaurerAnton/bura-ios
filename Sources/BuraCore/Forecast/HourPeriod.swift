@@ -147,16 +147,6 @@ public class HourPeriod<T: Moment>: AnyHourPeriod {
         dayMomentsFrom(day, take: 1)?.first
     }
 
-    public func dayPeriodsFrom(_ dayInclusive: LocalDayKey, take: Int? = nil) -> [HourPeriod<T>]? {
-        guard let lists = dayMomentsFrom(dayInclusive, take: take) else { return nil }
-        return lists.compactMap { try? HourPeriod<T>(moments: $0) }
-    }
-
-    public func dayPeriodOn(_ day: LocalDayKey) -> HourPeriod<T>? {
-        guard let list = dayMomentsOn(day) else { return nil }
-        return try? HourPeriod<T>(moments: list)
-    }
-
     public func dayMomentsFrom(_ dayInclusive: LocalDayKey, take: Int? = nil) -> [[T]]? {
         if let take, take <= 0 { return nil }
         var grouped: [(LocalDayKey, [T])] = []

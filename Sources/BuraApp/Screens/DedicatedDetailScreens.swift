@@ -809,7 +809,6 @@ public struct DedicatedDetailScreen: View {
             }
         }
     }
-}
 
 private extension Array {
     subscript(safeItem index: Int) -> Element? {
