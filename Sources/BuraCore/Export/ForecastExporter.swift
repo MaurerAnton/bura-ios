@@ -70,7 +70,7 @@ public enum ForecastExporter {
 
     /// Generates a clean text weather bulletin suitable for sharing with the iOS Share Sheet.
     public static func exportTextBulletin(from summary: SummarySuccess, referenceDate: Date? = nil, is24Hour: Bool = true) -> String {
-        let updatedDate = referenceDate ?? summary.daily.days.first?.time.startOfDay(in: summary.timeZone) ?? Date()
+        let updatedDate = referenceDate ?? summary.nowDate
         var out = "Bura Weather Forecast — \(summary.place.name)\n"
         if !summary.place.subtitle.isEmpty {
             out += "\(summary.place.subtitle)\n"

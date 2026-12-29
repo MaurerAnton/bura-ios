@@ -169,7 +169,7 @@ public struct SummaryScreen: View {
 
     private func nowHeroCard(_ data: SummarySuccess) -> some View {
         VStack(spacing: 10) {
-            Text(WeatherFormatter.formatDateTime(data.now, in: data.timeZone, is24Hour: is24Hour))
+            Text(WeatherFormatter.formatDateTime(data.nowDate, in: data.timeZone, is24Hour: is24Hour))
                 .font(.subheadline.weight(.medium))
                 .foregroundColor(.white.opacity(0.85))
 

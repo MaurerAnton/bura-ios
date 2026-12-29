@@ -14,6 +14,7 @@ public enum SummaryState: Equatable {
 public struct SummarySuccess: Equatable {
     public let place: Place
     public let timeZone: TimeZone
+    public let nowDate: Date
     public let now: NowSummary
     public let hourly: [HourSummary]
     public let daily: DailySummary
@@ -41,10 +42,12 @@ public struct SummarySuccess: Equatable {
         vis: VisibilitySummary,
         sun: SunSummary,
         feelsLike: FeelsLikeSummary,
-        units: Units
+        units: Units,
+        nowDate: Date = Date()
     ) {
         self.place = place
         self.timeZone = timeZone
+        self.nowDate = nowDate
         self.now = now
         self.hourly = hourly
         self.daily = daily
@@ -251,7 +254,8 @@ public final class BuraAppViewModel: ObservableObject {
             vis: visSummary,
             sun: sunSummary,
             feelsLike: feelsSummary,
-            units: units
+            units: units,
+            nowDate: now
         )
 
         detailData = DetailScreenData(
