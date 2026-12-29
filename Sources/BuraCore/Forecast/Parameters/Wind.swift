@@ -140,6 +140,11 @@ public final class WindPeriod: HourPeriod<WindMoment> {
         moments.map(\.wind.speed).max()!
     }
 
+    public func dayPeriodsFrom(_ dayInclusive: LocalDayKey, take: Int? = nil) -> [WindPeriod]? {
+        guard let lists = dayMomentsFrom(dayInclusive, take: take) else { return nil }
+        return lists.compactMap { try? WindPeriod(moments: $0) }
+    }
+
     public func convert(to unit: WindSpeed.Unit) -> WindPeriod {
         if first.wind.speed.unit == unit { return self }
         let converted = moments.map {
@@ -165,6 +170,11 @@ public final class GustMoment: Moment {
 public final class GustPeriod: HourPeriod<GustMoment> {
     public var maximum: WindSpeed {
         moments.map(\.speed).max()!
+    }
+
+    public func dayPeriodsFrom(_ dayInclusive: LocalDayKey, take: Int? = nil) -> [GustPeriod]? {
+        guard let lists = dayMomentsFrom(dayInclusive, take: take) else { return nil }
+        return lists.compactMap { try? GustPeriod(moments: $0) }
     }
 
     public func convert(to unit: WindSpeed.Unit) -> GustPeriod {

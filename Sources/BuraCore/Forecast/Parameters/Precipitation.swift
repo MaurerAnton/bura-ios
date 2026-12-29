@@ -221,7 +221,7 @@ public final class PrecipitationPeriod: HourPeriod<PrecipitationMoment> {
         return lists.compactMap { try? PrecipitationPeriod(moments: $0) }
     }
 
-    public func convert(to unit: Unit) -> PrecipitationPeriod {
+    public func convert(to unit: Precipitation.Unit) -> PrecipitationPeriod {
         if first.precipitation.unit == unit { return self }
         let converted = moments.map {
             PrecipitationMoment(

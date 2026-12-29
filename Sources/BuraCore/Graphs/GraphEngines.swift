@@ -19,9 +19,9 @@ public struct GraphTime: Equatable {
         self.zone = zone
         let nowTrunc = truncatedToHour(now)
         let hourInstant = hour
-        if hourInstant < nowTrunc - 0.001 {
+        if hourInstant.timeIntervalSince(nowTrunc) < -0.001 {
             self.meta = .past
-        } else if abs(hourInstant - nowTrunc) <= 0.001 {
+        } else if abs(hourInstant.timeIntervalSince(nowTrunc)) <= 0.001 {
             self.meta = .present
         } else {
             self.meta = .future

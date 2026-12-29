@@ -193,7 +193,7 @@ public extension Array where Element == Place {
         for idx in fromOffsets.sorted(by: >) where idx < copy.count {
             copy.remove(at: idx)
         }
-        let adjustedDest = min(max(toOffset, 0), copy.count)
+        let adjustedDest = Swift.min(Swift.max(toOffset, 0), copy.count)
         copy.insert(contentsOf: moving, at: adjustedDest)
         return copy
     }

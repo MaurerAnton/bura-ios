@@ -42,6 +42,9 @@ public struct LocalDayKey: Hashable, Comparable, Sendable {
         comps.year = year
         comps.month = month
         comps.day = day
+        comps.hour = 0
+        comps.minute = 0
+        comps.second = 0
         return cal.date(from: comps) ?? Date(timeIntervalSince1970: 0)
     }
 
@@ -74,18 +77,19 @@ public func localDayKey(for date: Date, in timeZone: TimeZone) -> LocalDayKey {
 }
 
 public protocol AnyHourPeriod {
-    var moments: [Moment] { get }
+    var anyMoments: [Moment] { get }
+    func matchesAny(_ other: AnyHourPeriod) -> Bool
 }
 
 public class HourPeriod<T: Moment>: AnyHourPeriod {
-    public let typedMoments: [T]
+    public let moments: [T]
 
-    public var moments: [Moment] { typedMoments }
+    public var anyMoments: [Moment] { moments }
 
-    public var count: Int { typedMoments.count }
-    public var isEmpty: Bool { typedMoments.isEmpty }
-    public var first: T { typedMoments[0] }
-    public var last: T { typedMoments[typedMoments.count - 1] }
+    public var count: Int { moments.count }
+    public var isEmpty: Bool { moments.isEmpty }
+    public var first: T { moments[0] }
+    public var last: T { moments[moments.count - 1] }
 
     public init(moments: [T]) throws {
         guard !moments.isEmpty else {
@@ -102,11 +106,11 @@ public class HourPeriod<T: Moment>: AnyHourPeriod {
                 previous = next
             }
         }
-        self.typedMoments = moments
+        self.moments = moments
     }
 
     public subscript(index: Int) -> T {
-        typedMoments[index]
+        moments[index]
     }
 
     public subscript(instant: Date) -> T? {
@@ -115,11 +119,11 @@ public class HourPeriod<T: Moment>: AnyHourPeriod {
 
     public func momentsUntil(hourExclusive: Date, takeLast: Int? = nil) -> [T]? {
         if let takeLast, takeLast <= 0 { return nil }
-        let requestedInstantAtHourBefore = truncatedToHour(hourExclusive) - 3600.0
-        guard let idx = typedMoments.firstIndex(where: { abs(truncatedToHour($0.timeInstant) - requestedInstantAtHourBefore) < 0.001 }) else {
+        let requestedInstantAtHourBefore = truncatedToHour(hourExclusive).addingTimeInterval(-3600.0)
+        guard let idx = moments.firstIndex(where: { abs(truncatedToHour($0.timeInstant).timeIntervalSince(requestedInstantAtHourBefore)) < 0.001 }) else {
             return nil
         }
-        let sliced = Array(typedMoments[0...idx])
+        let sliced = Array(moments[0...idx])
         if let takeLast {
             return Array(sliced.suffix(takeLast))
         }
@@ -129,10 +133,10 @@ public class HourPeriod<T: Moment>: AnyHourPeriod {
     public func momentsFrom(hourInclusive: Date, take: Int? = nil) -> [T]? {
         if let take, take <= 0 { return nil }
         let requestedInstantAtHour = truncatedToHour(hourInclusive)
-        guard let idx = typedMoments.firstIndex(where: { abs(truncatedToHour($0.timeInstant) - requestedInstantAtHour) < 0.001 }) else {
+        guard let idx = moments.firstIndex(where: { abs(truncatedToHour($0.timeInstant).timeIntervalSince(requestedInstantAtHour)) < 0.001 }) else {
             return nil
         }
-        let sub = Array(typedMoments[idx...])
+        let sub = Array(moments[idx...])
         if let take {
             return Array(sub.prefix(take))
         }
@@ -143,10 +147,20 @@ public class HourPeriod<T: Moment>: AnyHourPeriod {
         dayMomentsFrom(day, take: 1)?.first
     }
 
+    public func dayPeriodsFrom(_ dayInclusive: LocalDayKey, take: Int? = nil) -> [HourPeriod<T>]? {
+        guard let lists = dayMomentsFrom(dayInclusive, take: take) else { return nil }
+        return lists.compactMap { try? HourPeriod<T>(moments: $0) }
+    }
+
+    public func dayPeriodOn(_ day: LocalDayKey) -> HourPeriod<T>? {
+        guard let list = dayMomentsOn(day) else { return nil }
+        return try? HourPeriod<T>(moments: list)
+    }
+
     public func dayMomentsFrom(_ dayInclusive: LocalDayKey, take: Int? = nil) -> [[T]]? {
         if let take, take <= 0 { return nil }
         var grouped: [(LocalDayKey, [T])] = []
-        for m in typedMoments {
+        for m in moments {
             let key = LocalDayKey(date: m.timeZdt, in: m.zone)
             if let lastIdx = grouped.indices.last, grouped[lastIdx].0 == key {
                 grouped[lastIdx].1.append(m)
@@ -166,14 +180,14 @@ public class HourPeriod<T: Moment>: AnyHourPeriod {
 
     public func matches(_ other: HourPeriod<T>) -> Bool {
         guard count == other.count else { return false }
-        return zip(typedMoments, other.typedMoments).allSatisfy { pair in
+        return zip(moments, other.moments).allSatisfy { pair in
             abs(pair.0.timeZdt.timeIntervalSince1970 - pair.1.timeZdt.timeIntervalSince1970) < 0.001
         }
     }
 
     public func matchesAny(_ other: AnyHourPeriod) -> Bool {
-        guard count == other.moments.count else { return false }
-        return zip(typedMoments, other.moments).allSatisfy { pair in
+        guard count == other.anyMoments.count else { return false }
+        return zip(moments, other.anyMoments).allSatisfy { pair in
             abs(pair.0.timeZdt.timeIntervalSince1970 - pair.1.timeZdt.timeIntervalSince1970) < 0.001
         }
     }

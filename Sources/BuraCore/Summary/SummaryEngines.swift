@@ -226,7 +226,10 @@ private func calculatePastPrecipitation(now: Date, period: PrecipitationPeriod) 
 private func calculateFuturePrecipitation(now: Date, period: PrecipitationPeriod) -> FuturePrecipitation? {
     guard let soon = calculateFutureSoon(now: now, period: period) else { return nil }
     guard let later = calculateFutureLater(now: now, period: period) else { return soon }
-    return soon.total.value > 0 ? soon : later
+    if case .inHours(_, let total) = soon, total.value > 0 {
+        return soon
+    }
+    return later
 }
 
 private func calculateFutureSoon(now: Date, period: PrecipitationPeriod) -> FuturePrecipitation? {
@@ -275,7 +278,7 @@ public func getUvIndexSummary(
     if let firstWindow = futureUv.protectionWindows.first {
         let nowTrunc = truncatedToHour(now)
         let startTrunc = truncatedToHour(firstWindow.startInclusive)
-        if abs(startTrunc - nowTrunc) < 0.001 {
+        if abs(startTrunc.timeIntervalSince(nowTrunc)) < 0.001 {
             if let end = firstWindow.endExclusive, let endZone = firstWindow.endZone {
                 protection = .until(endExclusive: end, zone: endZone)
             } else {
@@ -342,10 +345,10 @@ public func getPressureSummary(
     let zone = pressurePeriod.first.zone
     guard let pressureToday = pressurePeriod.dayOn(localDayKey(for: now, in: zone)),
           let pressureNow = pressurePeriod[now]?.pressure,
-          let pastSlice = pressurePeriod.periodUntil(hourExclusive: now, takeLast: 2),
-          let pastPressure = pastSlice.first?.pressure else {
+          let pastSlice = pressurePeriod.periodUntil(hourExclusive: now, takeLast: 2) else {
         return nil
     }
+    let pastPressure = pastSlice.first.pressure
     let trend = getPressureTrend(past: pastPressure, now: pressureNow)
     return PressureSummary(now: pressureNow, average: pressureToday.average, trend: trend)
 }

@@ -188,12 +188,12 @@ public enum WeatherFormatter {
             return "Low for the rest of the day."
         case .untilEndOfDay:
             return "Use sun protection rest of the day."
-        case .fromUntil(let start, let end):
-            return "Use sun protection \(formatTime(start, is24Hour: is24Hour))-\(formatTime(end, is24Hour: is24Hour))."
-        case .until(let end):
-            return "Use sun protection until \(formatTime(end, is24Hour: is24Hour))."
-        case .fromUntilEndOfDay(let start):
-            return "Use sun protection from \(formatTime(start, is24Hour: is24Hour))."
+        case .fromUntil(let start, let end, let zone):
+            return "Use sun protection \(formatTime(start, in: zone, is24Hour: is24Hour))-\(formatTime(end, in: zone, is24Hour: is24Hour))."
+        case .until(let end, let zone):
+            return "Use sun protection until \(formatTime(end, in: zone, is24Hour: is24Hour))."
+        case .fromUntilEndOfDay(let start, let zone):
+            return "Use sun protection from \(formatTime(start, in: zone, is24Hour: is24Hour))."
         }
     }
 

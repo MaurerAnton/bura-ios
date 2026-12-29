@@ -111,6 +111,11 @@ public final class VisibilityPeriod: HourPeriod<VisibilityMoment> {
         moments.map(\.visibility).max()!
     }
 
+    public func dayPeriodsFrom(_ dayInclusive: LocalDayKey, take: Int? = nil) -> [VisibilityPeriod]? {
+        guard let lists = dayMomentsFrom(dayInclusive, take: take) else { return nil }
+        return lists.compactMap { try? VisibilityPeriod(moments: $0) }
+    }
+
     public func convert(to unit: Visibility.Unit) -> VisibilityPeriod {
         if first.visibility.unit == unit { return self }
         let converted = moments.map {

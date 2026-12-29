@@ -38,6 +38,11 @@ public final class HumidityPeriod: HourPeriod<HumidityMoment> {
     public var average: Humidity {
         moments.map(\.humidity).reduce(moments[0].humidity, +) / count
     }
+
+    public func dayPeriodsFrom(_ dayInclusive: LocalDayKey, take: Int? = nil) -> [HumidityPeriod]? {
+        guard let lists = dayMomentsFrom(dayInclusive, take: take) else { return nil }
+        return lists.compactMap { try? HumidityPeriod(moments: $0) }
+    }
 }
 
 public struct Pop: Comparable, Hashable, Sendable, CustomStringConvertible {
