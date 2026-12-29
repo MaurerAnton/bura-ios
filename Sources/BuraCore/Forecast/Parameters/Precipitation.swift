@@ -72,11 +72,6 @@ public final class Rain: Precipitation {
         Rain(rainValue: lhs.millimeters + rhs.millimeters, unit: .millimeters).convert(to: lhs.unit)
     }
 
-    public override func isEqual(_ object: Any?) -> Bool {
-        guard let other = object as? Rain else { return false }
-        return other.millimeters == millimeters && other.value == value && other.unit == unit
-    }
-
     public static func == (lhs: Rain, rhs: Rain) -> Bool {
         lhs.millimeters == rhs.millimeters && lhs.value == rhs.value && lhs.unit == rhs.unit
     }

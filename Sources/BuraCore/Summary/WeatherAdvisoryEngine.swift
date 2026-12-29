@@ -309,7 +309,7 @@ public func computeClothingSummary(tempC: Double, windMps: Double, hasPrecip: Bo
     return layers
 }
 
-public enum PrecipitationUnitKind {
+public enum PrecipitationUnitKind: Equatable, Sendable {
     case rain
     case showers
     case snow
@@ -341,7 +341,7 @@ public extension FuturePrecipitation {
     }
 }
 
-public struct PrecipitationBreakdown: Equatable, Sendable {
+public struct PrecipitationBreakdown: Equatable {
     public let kind: PrecipitationUnitKind
     public let dominantLabel: String
     public let rainValue: Precipitation

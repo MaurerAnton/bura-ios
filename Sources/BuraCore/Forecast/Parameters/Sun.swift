@@ -6,7 +6,7 @@ public enum SunEvent: String, Equatable, Codable, Sendable {
     case set
 }
 
-public final class SunMoment: Moment, Equatable {
+public final class SunMoment: Moment, Equatable, CustomStringConvertible {
     public let event: SunEvent
 
     public init(timeZdt: Date, zone: TimeZone, event: SunEvent) {
@@ -20,7 +20,7 @@ public final class SunMoment: Moment, Equatable {
             lhs.event == rhs.event
     }
 
-    public override var description: String {
+    public var description: String {
         "\(timeZdt): \(event.rawValue)"
     }
 }
