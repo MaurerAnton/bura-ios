@@ -48,9 +48,9 @@ public final class NiceScale {
         if rawRange <= 0 || !rawRange.isFinite {
             range = 1.0
         } else {
-            range = self.niceNum(srcNum: rawRange, round: false)
+            range = Self.niceNum(srcNum: rawRange, round: false)
         }
-        self.niceSpacing = self.niceNum(srcNum: range / Double(safeMaxTicks - 1), round: true)
+        self.niceSpacing = Self.niceNum(srcNum: range / Double(safeMaxTicks - 1), round: true)
         let spacing = self.niceSpacing > 0 ? self.niceSpacing : 1.0
         let safeMin = min.isFinite ? min : 0.0
         let safeMax = max.isFinite ? max : 1.0
@@ -72,7 +72,7 @@ public final class NiceScale {
         self.niceSteps = steps
     }
 
-    private func niceNum(srcNum: Double, round: Bool) -> Double {
+    private static func niceNum(srcNum: Double, round: Bool) -> Double {
         let safe = srcNum > 0 ? srcNum : 1.0
         let exponent = floor(log10(safe))
         let fraction = safe / pow(10.0, exponent)
