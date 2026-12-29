@@ -303,7 +303,7 @@ public struct SummaryScreen: View {
 
                         WeatherIconView(kind: day.desc.iconKind, size: 28, isDarkTheme: theme.isDark)
 
-                        Text(day.min.pop != nil ? "\(day.min.pop?.value ?? 0)%" : "")
+                        Text(day.pop != nil ? "\(day.pop?.value ?? 0)%" : "")
                             .font(.caption2.weight(.semibold))
                             .foregroundColor(theme.appColors.popColor.swiftUIColor)
                             .frame(width: 30, alignment: .leading)

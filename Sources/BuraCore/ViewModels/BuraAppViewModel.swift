@@ -26,6 +26,38 @@ public struct SummarySuccess: Equatable {
     public let sun: SunSummary
     public let feelsLike: FeelsLikeSummary
     public let units: Units
+
+    public init(
+        place: Place,
+        timeZone: TimeZone,
+        now: NowSummary,
+        hourly: [HourSummary],
+        daily: DailySummary,
+        precip: PrecipitationSummary,
+        uvIndex: UvIndexSummary,
+        wind: WindSummary,
+        pressure: PressureSummary,
+        humidity: HumiditySummary,
+        vis: VisibilitySummary,
+        sun: SunSummary,
+        feelsLike: FeelsLikeSummary,
+        units: Units
+    ) {
+        self.place = place
+        self.timeZone = timeZone
+        self.now = now
+        self.hourly = hourly
+        self.daily = daily
+        self.precip = precip
+        self.uvIndex = uvIndex
+        self.wind = wind
+        self.pressure = pressure
+        self.humidity = humidity
+        self.vis = vis
+        self.sun = sun
+        self.feelsLike = feelsLike
+        self.units = units
+    }
 }
 
 public struct DetailScreenData: Equatable {
@@ -329,7 +361,7 @@ public final class BuraAppViewModel: ObservableObject {
         for place in saved {
             let fc = await forecastRepo.get(location: place.location, units: units, updateFrequency: .never)
             items.append(
-                getSavedPlace(
+                makeSavedPlace(
                     now: now,
                     place: place,
                     selected: place == selected,
@@ -400,7 +432,7 @@ public final class BuraAppViewModel: ObservableObject {
     public func deletePlace(_ place: Place) async {
         placePickerState.loading = true
         savedPlacesRepo.deletePlace(place)
-        forecastRepo.cacher.delete(coords: place.location.coordinates)
+        forecastRepo.deleteCache(for: place.location.coordinates)
         if selectedPlaceRepo.getSelectedPlace() == place {
             if let next = savedPlacesRepo.getSavedPlaces().first {
                 selectedPlaceRepo.selectPlace(next)

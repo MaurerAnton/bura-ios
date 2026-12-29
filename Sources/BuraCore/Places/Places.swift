@@ -385,32 +385,48 @@ public final class GetSavedPlaces {
         tempPeriod: TemperaturePeriod?,
         condPeriod: ConditionPeriod?
     ) -> SavedPlace {
-        let location = place.location
-        let dateAtPlace = now
-        let dayKey = localDayKey(for: now, in: location.timeZone)
-        let tempDay = tempPeriod?.dayPeriodOn(dayKey)
-        let condDay = condPeriod?.dayPeriodOn(dayKey)
-
-        var conditions: SavedPlace.Conditions? = nil
-        if let tempDay, let condDay,
-           let tempNow = tempPeriod?[now]?.temperature {
-            let cond = condPeriod?[now]?.condition ?? condDay.day ?? condDay.night
-            if let cond {
-                conditions = SavedPlace.Conditions(
-                    temp: tempNow,
-                    minTemp: tempDay.minimum,
-                    maxTemp: tempDay.maximum,
-                    condition: cond
-                )
-            }
-        }
-
-        return SavedPlace(
+        makeSavedPlace(
+            now: now,
             place: place,
-            time: dateAtPlace,
-            timeZone: location.timeZone,
             selected: selected,
-            conditions: conditions
+            tempPeriod: tempPeriod,
+            condPeriod: condPeriod
         )
     }
+}
+
+public func makeSavedPlace(
+    now: Date,
+    place: Place,
+    selected: Bool,
+    tempPeriod: TemperaturePeriod?,
+    condPeriod: ConditionPeriod?
+) -> SavedPlace {
+    let location = place.location
+    let dateAtPlace = now
+    let dayKey = localDayKey(for: now, in: location.timeZone)
+    let tempDay = tempPeriod?.dayPeriodOn(dayKey)
+    let condDay = condPeriod?.dayPeriodOn(dayKey)
+
+    var conditions: SavedPlace.Conditions? = nil
+    if let tempDay, let condDay,
+       let tempNow = tempPeriod?[now]?.temperature {
+        let cond = condPeriod?[now]?.condition ?? condDay.day ?? condDay.night
+        if let cond {
+            conditions = SavedPlace.Conditions(
+                temp: tempNow,
+                minTemp: tempDay.minimum,
+                maxTemp: tempDay.maximum,
+                condition: cond
+            )
+        }
+    }
+
+    return SavedPlace(
+        place: place,
+        time: dateAtPlace,
+        timeZone: location.timeZone,
+        selected: selected,
+        conditions: conditions
+    )
 }

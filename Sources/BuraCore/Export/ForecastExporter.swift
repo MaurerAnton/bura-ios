@@ -69,12 +69,13 @@ public enum ForecastExporter {
     }
 
     /// Generates a clean text weather bulletin suitable for sharing with the iOS Share Sheet.
-    public static func exportTextBulletin(from summary: SummarySuccess, is24Hour: Bool = true) -> String {
+    public static func exportTextBulletin(from summary: SummarySuccess, referenceDate: Date? = nil, is24Hour: Bool = true) -> String {
+        let updatedDate = referenceDate ?? summary.daily.days.first?.time.startOfDay(in: summary.timeZone) ?? Date()
         var out = "Bura Weather Forecast — \(summary.place.name)\n"
         if !summary.place.subtitle.isEmpty {
             out += "\(summary.place.subtitle)\n"
         }
-        out += "Updated: \(WeatherFormatter.formatDateTime(summary.now, in: summary.timeZone, is24Hour: is24Hour))\n"
+        out += "Updated: \(WeatherFormatter.formatDateTime(updatedDate, in: summary.timeZone, is24Hour: is24Hour))\n"
         out += "----------------------------------------\n"
         out += "Now: \(WeatherFormatter.temperatureString(summary.now.temp)) (\(summary.now.cond.localizedDescription))\n"
         out += "Feels like: \(WeatherFormatter.temperatureString(summary.now.feelsLike))\n"
@@ -83,7 +84,7 @@ public enum ForecastExporter {
         out += "Daily Forecast:\n"
         for day in summary.daily.days {
             let label = day.isToday ? "Today" : WeatherFormatter.formatWeekday(day.time, in: day.timeZone)
-            let popPart = day.min.pop != nil ? " · PoP \(day.min.pop?.value ?? 0)%" : ""
+            let popPart = day.pop != nil ? " · PoP \(day.pop?.value ?? 0)%" : ""
             out += "  \(label): \(WeatherFormatter.temperatureValueString(day.max)) / \(WeatherFormatter.temperatureValueString(day.min)) · \(day.desc.localizedDescription)\(popPart)\n"
         }
         out += "\n"

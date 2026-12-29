@@ -303,6 +303,11 @@ public func getUvIndexSummary(
 public struct WindSummary: Equatable {
     public let windNow: Wind
     public let gustNow: WindSpeed
+
+    public init(windNow: Wind, gustNow: WindSpeed) {
+        self.windNow = windNow
+        self.gustNow = gustNow
+    }
 }
 
 public func getWindSummary(

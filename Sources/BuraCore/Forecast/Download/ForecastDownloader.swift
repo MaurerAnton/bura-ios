@@ -119,6 +119,10 @@ public final class ForecastRepository {
         return result?.convert(to: units)
     }
 
+    public func deleteCache(for coords: Coordinates) {
+        cacher.delete(coords: coords)
+    }
+
     private func shouldUpdate(cached: CachedForecast, updateFrequency: UpdateFrequency) -> Bool {
         if updateFrequency == .never { return false }
         switch cached {
