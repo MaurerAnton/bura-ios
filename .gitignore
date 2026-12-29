@@ -1,0 +1,8 @@
+DerivedData/
+build-test/
+build-ios/
+.build/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+*.xcodeproj
