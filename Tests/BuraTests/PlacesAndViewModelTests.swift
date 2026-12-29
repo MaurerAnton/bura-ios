@@ -132,7 +132,7 @@ final class PlacesAndViewModelTests: XCTestCase {
             themeRepo: ThemeRepository(prefs: prefs),
             forecastRepo: ForecastRepository(
                 cacher: ForecastCacher(root: dir.appendingPathComponent("cache")),
-                downloader: ForecastDownloader(fetcher: StubFetcher())
+                downloader: ForecastDownloader(fetcher: StubGeocodingFetcher())
             ),
             useMockMode: true
         )
